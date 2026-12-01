@@ -5,13 +5,19 @@ devtools::install_github("hadley/emo")
 library(emo)
 
 # Creacion de objetos.
-figuras <- c(emo::ji("strawberry"), "naranja", "cereza", "oro")
+fresa <- emo::ji("strawberry")
+naranja <- emo::ji("orange")
+cereza <- emo::ji("cherries")
+pina <- emo::ji("pineapple")
+oro <- emo::ji("gem_stone")
+
+figuras <- c(fresa, naranja, cereza, pina, oro)
 
 # Vector de probabilidades de cada una de las figuras.
-probabilidades <- c(0.25, 0.25, 0.25, 0.25)
+probabilidades <- c(0.3, 0.2, 0.2, 0.2, 0.1)
 
 # Simulacion de una tirada.
-sample(x = figuras, size = 1, prob = probabilidades)
+# sample(x = figuras, size = 1, prob = probabilidades)
 
 # Semilla fija para que los resultados sean reproducibles.
 set.seed(2026)
@@ -21,18 +27,29 @@ set.seed(2026)
 ventana1 <- sample(x = figuras, size = 1, prob = probabilidades)
 ventana2 <- sample(x = figuras, size = 1, prob = probabilidades)
 ventana3 <- sample(x = figuras, size = 1, prob = probabilidades)
-resultado <- c(ventana1, ventana2, ventana3)
+ventana4 <- sample(x = figuras, size = 1, prob = probabilidades)
+resultado <- c(ventana1, ventana2, ventana3, ventana4)
 
 #### CALCULO DE PROBABILIDADES ####
 
-p3oro <- dbinom(x = 3, size = 3, prob = 0.25) # Probabilidad de los 3 oro.
-p3noro <- 3*dbinom(3, 3, 0.25) # Probabilidad de que los 3 no sean oro.
-p2oro <- dbinom(2, 3, 0.25) # Probabilidad de que los 2 sean oro.
-
+p4oro <- dbinom(x = 4, size = 4, prob = 0.1) # Probabilidad de los 4 oro.
+p3oro <- dbinom(3, 4, 0.1) # Probabilidad de que los 3 sean oro. # Segundo Premio
+p4fresas <-dbinom(4, 4, 0.3) # Cuarto premio
+p3fresas <- dbinom(3, 4, 0.3) # No da nada
+p4FrutasIgual <- 3*dbinom(4, 4, 0.2) # Tercer premio Frutas iguales que no sean Fresas.
+p3FrutaIgual<- 3*dbinom(3, 4, 0.2) # Nos da el reembolso
+  
 # Resto de combinaciones que no tienen premio.
-p2noro <- 3*dbinom(2, 3, 0.25) # Probabilidad de que 2 no sean oro.
-pdist <- 1*0.75*0.5
-pnpremio <- p2noro+pdist # Probabilidad de que no haya premio.
+p4noro <- 4*dbinom(4, 4, 0.9) # Probabilidad de que los 4 no sean oro.
+p3noro <- 4*dbinom(3, 4, 0.9) # Probabilidad de que 3 no sean oro.
+p4NoFresas<- 1 - p4fresas
+p3NoFresas <- 1 - p3fresas
+p4FrutasDistintas <- 1- p4FrutasIgual
+p3FrutasDistintas <- 1- p3FrutasIgual
+
+
+pdist <- 1*0.6*0.5*0.3*0.1
+pnpremio <- p4noro+p3noro+p4NoFresas+p3NoFresas+p4FrutasDistintas+p3FrutasDistintas+pdist # Probabilidad de que no haya premio.
 
 # Guardamos las probabilidades de los premios en un vector,
 # posteriormente usado.
@@ -40,6 +57,10 @@ ppremios <- matrix(c(p3oro, p3noro, p2oro, pnpremio),
                    nrow = 4, ncol = 1, byrow = TRUE)
 
 #### ESTABLECIMIENTO DE PREMIOS ####
+# Premios: 3 oros x
+# 3 Fresas: 1 euro
+# 2 Oros 
+
 
 # Número de partidas de cada premio.
 partpremio <- 1000000*ppremios
@@ -75,7 +96,7 @@ rownames(comparativa) <- c("maximo", "segundo", "tercero", "sin premio")
 print(comparativa)
 
 # Ajustamos el resultado.
-premiofinal <- matrix(c(12, 5, 2, 0), 
+premiofinal <- matrix(c(15, 5, 2, 1, 0), 
                       nrow = 4, ncol = 1, byrow = TRUE)
 
 # Comprobamos de nuevo.
