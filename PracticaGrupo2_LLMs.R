@@ -1,7 +1,11 @@
 # MAQUINA TRAGAPERRAS #
+# Instalamos el paquete para que se vea con emoticonos el resultado.
+install.packages("remotes")
+devtools::install_github("hadley/emo")
+library(emo)
 
 # Creacion de objetos.
-figuras <- c("fresa", "naranja", "cereza", "oro")
+figuras <- c(emo::ji("strawberry"), "naranja", "cereza", "oro")
 
 # Vector de probabilidades de cada una de las figuras.
 probabilidades <- c(0.25, 0.25, 0.25, 0.25)
@@ -10,7 +14,7 @@ probabilidades <- c(0.25, 0.25, 0.25, 0.25)
 sample(x = figuras, size = 1, prob = probabilidades)
 
 # Semilla fija para que los resultados sean reproducibles.
-set.seed(123)
+set.seed(2026)
 
 # Simulación de una jugada completa con las tres ventanas.
 # Guardamos en el objeto resultado.
@@ -95,6 +99,6 @@ if (sum(resultado == "naranja") == 3) premio <- premiofinal[2, 1]
 if (sum(resultado == "cereza") == 3) premio <- premiofinal[2, 1]
 if (sum(resultado == "oro") == 2) premio <- premiofinal[3, 1]
 
-#### RESULTADO FINAL #### 
+#### MOSTRAMOS EL RESULTADO FINAL #### 
 cat(" ",resultado,"\n"," Premio:",premio,"euros\n")
 
