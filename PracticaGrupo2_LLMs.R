@@ -34,27 +34,26 @@ resultado <- c(ventana1, ventana2, ventana3, ventana4)
 
 p4oro <- dbinom(x = 4, size = 4, prob = 0.1) # Probabilidad de los 4 oro.
 p3oro <- dbinom(3, 4, 0.1) # Probabilidad de que los 3 sean oro. # Segundo Premio
-p4fresas <-dbinom(4, 4, 0.3) # Cuarto premio
-p3fresas <- dbinom(3, 4, 0.3) # No da nada
 p4FrutasIgual <- 3*dbinom(4, 4, 0.2) # Tercer premio Frutas iguales que no sean Fresas.
-p3FrutaIgual<- 3*dbinom(3, 4, 0.2) # Nos da el reembolso
-  
+p4fresas <-dbinom(4, 4, 0.3) # Cuarto premio
+p3FrutasIgual<- 3*dbinom(3, 4, 0.2) # Nos da el reembolso (Quinto premio)
+
 # Resto de combinaciones que no tienen premio.
 p4noro <- 4*dbinom(4, 4, 0.9) # Probabilidad de que los 4 no sean oro.
 p3noro <- 4*dbinom(3, 4, 0.9) # Probabilidad de que 3 no sean oro.
 p4NoFresas<- 1 - p4fresas
-p3NoFresas <- 1 - p3fresas
 p4FrutasDistintas <- 1- p4FrutasIgual
 p3FrutasDistintas <- 1- p3FrutasIgual
 
-
-pdist <- 1*0.6*0.5*0.3*0.1
-pnpremio <- p4noro+p3noro+p4NoFresas+p3NoFresas+p4FrutasDistintas+p3FrutasDistintas+pdist # Probabilidad de que no haya premio.
+pdist <- 1*0.6*0.3*0.1
+pnpremio <- 1 - (p4oro + p3oro + p4FrutasIgual + p4fresas + p3FrutasIgual)
 
 # Guardamos las probabilidades de los premios en un vector,
 # posteriormente usado.
-ppremios <- matrix(c(p3oro, p3noro, p2oro, pnpremio),
-                   nrow = 4, ncol = 1, byrow = TRUE)
+ppremios <- matrix(c(p4oro, p3oro, p4FrutasIgual, p4fresas, p3FrutasIgual, pnpremio),
+                   nrow = 6, ncol = 1, byrow = TRUE)
+
+sum(ppremios)
 
 #### ESTABLECIMIENTO DE PREMIOS ####
 # Premios: 3 oros x
@@ -66,8 +65,8 @@ ppremios <- matrix(c(p3oro, p3noro, p2oro, pnpremio),
 partpremio <- 1000000*ppremios
 
 # Se debe entregar al menos el 70% en premios.
-cantidades <- matrix(c(700000/3, 700000/3, 700000/3,0), 
-                     nrow = 4, ncol = 1, byrow = TRUE)
+cantidades <- matrix(c(700000/5, 700000/5, 700000/5, 700000/5, 700000/5, 0), 
+                     nrow = 6, ncol = 1, byrow = TRUE)
 
 # Dividimos la cantidad total para cada premio entre las partidas con ese premio.
 # Así obtenemos el importe por premio.
@@ -75,8 +74,8 @@ cantidades <- matrix(c(700000/3, 700000/3, 700000/3,0),
 importe_premio_d <- cantidades/partpremio
 
 # En términos de probabilidades y sobre 1 euro.
-matrix(c(0.7/3, 0.7/3, 0.7/3, 0), 
-       nrow = 4, ncol = 1, byrow = TRUE)/ppremios
+matrix(c(0.7/5, 0.7/5, 0.7/5, 0.7/5, 0.7/5, 0), 
+       nrow = 6, ncol = 1, byrow = TRUE)/ppremios
 
 # Redondeamos hacia arriba con la función ceiling
 importe_premio_c <- ceiling(importe_premio_d)
@@ -96,8 +95,8 @@ rownames(comparativa) <- c("maximo", "segundo", "tercero", "sin premio")
 print(comparativa)
 
 # Ajustamos el resultado.
-premiofinal <- matrix(c(15, 5, 2, 1, 0), 
-                      nrow = 4, ncol = 1, byrow = TRUE)
+premiofinal <- matrix(c(1500, 50, 30, 20, 1, 0), 
+                      nrow = 6, ncol = 1, byrow = TRUE)
 
 # Comprobamos de nuevo.
 t(premiofinal)%*%partpremio
