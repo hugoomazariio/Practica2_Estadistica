@@ -13,11 +13,11 @@ probabilidades <- c(0.3, 0.2, 0.2, 0.2, 0.1)
 
 #Emoji de cada figura.
 emojis <- c(
-      fresa = emo::ji("strawberry"),
-      naranja = emo::ji("orange"),
-      cereza = emo::ji("cherries"),
-      pina = emo::ji("pineapple"),
-      oro = emo::ji("gem_stone"))
+  fresa = emo::ji("strawberry"),
+  naranja = emo::ji("orange"),
+  cereza = emo::ji("cherries"),
+  pina = emo::ji("pineapple"),
+  oro = emo::ji("gem_stone"))
 
 
 #### SIMULACIONES INICIALES ####
@@ -164,3 +164,81 @@ jugar <- function() {
 }
 
 jugar()
+
+#### AMPLIACIÓN: PROBABILIDAD, ESPERANZA Y RETORNO ACUMULADO ####
+# Esta parte NO modifica nada de lo anterior: reutiliza los objetos ya creados
+# (figuras, probabilidades, ppremios, pnpremio, premiofinal...).
+
+#### PROBABILIDAD DE CADA PREMIO (gráfico) ####
+# Gráfico de barras con las probabilidades calculadas antes con dbinom.
+# ppremios[1:5, 1] son los 5 premios (la fila 6, "Sin premio", se deja fuera).
+b <- barplot(ppremios[1:5, 1] * 100,
+             names.arg = c("4 oros", "3 oros", "4 iguales\n(no fresa)",
+                           "4 fresas", "3 iguales\n(no fresa)"),
+             col = "skyblue", ylab = "Probabilidad (%)", ylim = c(0, 9),
+             main = "Probabilidad teórica de cada premio (dbinom)")
+# Escribimos el porcentaje encima de cada barra
+text(b, ppremios[1:5, 1] * 100, labels = paste0(round(ppremios[1:5, 1] * 100, 2), " %"), pos = 3)
+
+#### ESPERANZA DEL PREMIO ####
+# Esperanza: E[X] = suma de (premio * probabilidad de ese premio).
+# Es lo que devuelve la máquina de media por cada euro jugado.
+esperanza <- sum(premiofinal * ppremios)
+esperanza                # 0.7128 -> 71,28 % (cumple el mínimo del 70 %)
+1 - esperanza            # Lo que gana la máquina de media por cada euro jugado
+
+# Probabilidad de obtener algún premio en una partida (complementario de "Sin premio")
+pgana <- 1 - pnpremio
+pgana                    # 0.0934
+
+# En n partidas, el número de partidas con premio sigue una binomial B(n, pgana).
+# Probabilidad de ganar algún premio al menos una vez en n = 10 partidas:
+1 - dbinom(0, 10, pgana)
+
+#### RETORNO ACUMULADO (SIMULACIÓN) ####
+# Simulamos 1.000.000 de partidas y vemos cómo el dinero devuelto por euro jugado
+# se acerca al valor teórico (ley de los grandes números).
+set.seed(2026)           # Semilla fija para que los resultados sean reproducibles
+n <- 1000000
+# Cada fila de la matriz es una partida y cada columna una ventana
+m <- matrix(sample(figuras, 4 * n, replace = TRUE, prob = probabilidades), ncol = 4)
+
+# Contamos cuántas veces sale cada figura en cada partida
+nOroSim <- rowSums(m == "oro")
+cnt <- sapply(c("fresa", "naranja", "cereza", "pina"), function(f) rowSums(m == f))
+
+# Categoría de premio de cada partida (1 = premio máximo ... 6 = sin premio).
+# Asignamos de menor a mayor premio para que los mejores sobrescriban a los peores.
+cat_prem <- rep(6L, n)
+cat_prem[cnt[, "naranja"] == 3 | cnt[, "cereza"] == 3 | cnt[, "pina"] == 3] <- 5L
+cat_prem[cnt[, "fresa"] == 4] <- 4L
+cat_prem[cnt[, "naranja"] == 4 | cnt[, "cereza"] == 4 | cnt[, "pina"] == 4] <- 3L
+cat_prem[nOroSim == 3] <- 2L
+cat_prem[nOroSim == 4] <- 1L
+premios <- premiofinal[cat_prem, 1]     # Euros ganados en cada partida
+
+# Comprobamos que coincide con la función calcularPremio en las primeras 20000 partidas
+chk <- sapply(1:20000, function(i) calcularPremio(m[i, ]))
+all(chk == premios[1:20000])
+
+# Frecuencia observada frente a probabilidad teórica de cada premio
+obs <- table(factor(cat_prem, levels = 1:6, labels = nombresPremios))
+data.frame(partidas = as.integer(obs),
+           observada = round(as.numeric(obs) / n, 4),
+           teorica = round(ppremios[, 1], 4),
+           row.names = nombresPremios)
+
+# Retorno total: euros devueltos por cada euro jugado
+sum(premios) / n
+
+# Retorno acumulado: dinero devuelto por euro jugado hasta cada partida
+idx <- c(seq(100, 10000, by = 100), seq(10500, n, by = 5000))   # Puntos a dibujar
+acumulado <- cumsum(premios)[idx] / idx
+plot(idx, acumulado, type = "l", log = "x", col = "steelblue", lwd = 2, ylim = c(0.4, 1.1),
+     xlab = "Partidas jugadas (escala log)", ylab = "Devuelto por euro jugado",
+     main = "Retorno acumulado en 1.000.000 de partidas")
+abline(h = 0.7, col = "red", lty = 2, lwd = 2)          # Mínimo legal
+abline(h = esperanza, col = "darkgreen", lty = 3, lwd = 2)  # Retorno teórico (esperanza)
+legend("topright", c("Retorno acumulado", "Mínimo legal (0,70)", "Teórico (0,7128)"),
+       col = c("steelblue", "red", "darkgreen"), lty = c(1, 2, 3), lwd = 2, bty = "n")
+
