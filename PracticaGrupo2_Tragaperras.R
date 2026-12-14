@@ -242,3 +242,15 @@ abline(h = esperanza, col = "darkgreen", lty = 3, lwd = 2)  # Retorno teórico (
 legend("topright", c("Retorno acumulado", "Mínimo legal (0,70)", "Teórico (0,7128)"),
        col = c("steelblue", "red", "darkgreen"), lty = c(1, 2, 3), lwd = 2, bty = "n")
 
+#### PROBABILIDAD DE GANAR ALGO EN n PARTIDAS (gráfico) ####
+# Probabilidad de ganar algún premio al menos una vez en n partidas (de 1 a 60)
+n_part <- 1:60
+plot(n_part, 1 - dbinom(0, n_part, pgana), type = "b", pch = 19,
+     col = "steelblue", lwd = 2, ylim = c(0, 1),
+     xlab = "Partidas jugadas (n)", ylab = "P(ganar algo al menos una vez)",
+     main = "Probabilidad de ganar algo en n partidas")
+abline(h = 0.5, col = "red", lty = 2, lwd = 2)   # Línea del 50 %
+legend("bottomright", c("P(al menos un premio)", "50 %"),
+       col = c("steelblue", "red"), lty = c(1, 2), lwd = 2,
+       pch = c(19, NA), bty = "n")
+
