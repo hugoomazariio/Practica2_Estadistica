@@ -242,15 +242,16 @@ abline(h = esperanza, col = "darkgreen", lty = 3, lwd = 2)  # Retorno teórico (
 legend("topright", c("Retorno acumulado", "Mínimo legal (0,70)", "Teórico (0,7128)"),
        col = c("steelblue", "red", "darkgreen"), lty = c(1, 2, 3), lwd = 2, bty = "n")
 
-#### PROBABILIDAD DE GANAR ALGO EN n PARTIDAS (gráfico) ####
-# Probabilidad de ganar algún premio al menos una vez en n partidas (de 1 a 60)
-n_part <- 1:60
-plot(n_part, 1 - dbinom(0, n_part, pgana), type = "b", pch = 19,
-     col = "steelblue", lwd = 2, ylim = c(0, 1),
-     xlab = "Partidas jugadas (n)", ylab = "P(ganar algo al menos una vez)",
-     main = "Probabilidad de ganar algo en n partidas")
-abline(h = 0.5, col = "red", lty = 2, lwd = 2)   # Línea del 50 %
-legend("bottomright", c("P(al menos un premio)", "50 %"),
-       col = c("steelblue", "red"), lty = c(1, 2), lwd = 2,
-       pch = c(19, NA), bty = "n")
+#### PARTIDAS CON PREMIO EN 10 JUGADAS (gráfico) ####
+# Distribución del nº de partidas con premio en 10 jugadas: B(10, pgana)
+k <- 0:10
+prob_k <- dbinom(k, 10, pgana)          # P[X = k], k = nº de partidas con premio
+b <- barplot(prob_k, names.arg = k, col = c("tomato", rep("steelblue", 10)), border = "white",
+             xlab = "Partidas con premio (de 10 jugadas)", ylab = "Probabilidad", ylim = c(0, 0.5),
+             main = "Partidas con premio en 10 jugadas: B(10, 0,0934)")
+mostrar <- prob_k > 0.005               # Solo etiquetamos las barras visibles
+text(b[mostrar], prob_k[mostrar], labels = format(round(prob_k[mostrar], 3), decimal.mark = ","), pos = 3)
+legend("topright", c(paste0("Ninguna: ", format(round(prob_k[1], 3), decimal.mark = ",")),
+                     paste0("Al menos una: ", format(round(1 - prob_k[1], 3), decimal.mark = ","))),
+       fill = c("tomato", "steelblue"), bty = "n")
 
